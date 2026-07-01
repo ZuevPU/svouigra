@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Своя Игра — Системы счисления</title>
+<style>
+  :root {
+    --bg: #0f0f12;
+    --bg-elev: #1a1a20;
+    --bg-elev-2: #23232c;
+    --border: #2e2e38;
+    --text: #f2f2f5;
+    --text-dim: #9a9aa8;
+    --accent: #ff7a00;
+    --accent-hover: #ff9433;
+    --accent-soft: rgba(255, 122, 0, 0.15);
+    --success: #22c55e;
+    --danger: #ef4444;
+    --radius: 12px;
+    --shadow: 0 10px 30px rgba(0,0,0,0.5);
+    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(ellipse at top, #1a1a22 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--accent); }
+
+  button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+  }
+
+  .app {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* ===== Шапка ===== */
+  header.hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, var(--bg-elev) 0%, var(--bg-elev-2) 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 24px;
+    box-shadow: var(--shadow);
+  }
+
+  .hero-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0;
+  }
+
+  .logo {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--accent) 0%, #ff4500 100%);
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 22px;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(255,122,0,0.4);
+  }
+
+  h1 {
+    font-size: clamp(20px, 2.4vw, 28px);
+    margin: 0;
+    letter-spacing: -0.02em;
+  }
+
+  .hero-sub {
+    color: var(--text-dim);
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  .score-panel {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .score-box {
+    text-align: right;
+  }
+
+  .score-label {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .score-value {
+    font-size: clamp(22px, 3vw, 32px);
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .btn {
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 14px;
+    transition: all var(--transition);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #1a1a20;
+  }
+  .btn-primary:hover, .btn-primary:focus-visible {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover, .btn-ghost:focus-visible {
+    color: var(--text);
+    border-color: var(--accent);
+  }
+
+  .btn:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ===== Статистика ===== */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+
+  .stat-card .label {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .stat-card .value {
+    font-size: 22px;
+    font-weight: 700;
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ===== Таблица ===== */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .category-head {
+    background: linear-gradient(180deg, var(--accent-soft), transparent);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 10px;
+    text-align: center;
+    font-weight: 700;
+    font-size: clamp(12px, 1.4vw, 15px);
+    color: var(--accent);
+    min-height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    letter-spacing: -0.01em;
+  }
+
+  .cell {
+    position: relative;
+    background: linear-gradient(180deg, #2a2a35 0%, #1e1e26 100%);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 8px;
+    min-height: 70px;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: clamp(18px, 2.2vw, 26px);
+    color: var(--text);
+    transition: all var(--transition);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .cell::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 0%, rgba(255,122,0,0.12) 100%);
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+
+  .cell:hover:not(.used)::before,
+  .cell:focus-visible::before { opacity: 1; }
+
+  .cell:hover:not(.used),
+  .cell:focus-visible {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 20px rgba(255,122,0,0.2);
+  }
+
+  .cell.used {
+    background: var(--bg);
+    color: var(--text-dim);
+    opacity: 0.35;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .cell.used::after {
+    content: '✓';
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    font-size: 12px;
+    color: var(--success);
+  }
+
+  /* ===== Модальное окно ===== */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition);
+  }
+
+  .modal-overlay.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow);
+    transform: scale(0.95) translateY(10px);
+    transition: transform var(--transition);
+  }
+
+  .modal-overlay.open .modal {
+    transform: scale(1) translateY(0);
+  }
+
+  .modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .modal-header h2 {
+    margin: 0;
+    font-size: 18px;
+    color: var(--accent);
+  }
+
+  .modal-points {
+    background: var(--accent-soft);
+    color: var(--accent);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  .modal-body {
+    padding: 24px;
+  }
+
+  .question-text {
+    font-size: 17px;
+    line-height: 1.55;
+    margin: 0 0 20px;
+    white-space: pre-wrap;
+  }
+
+  .question-hint {
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-bottom: 16px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border-radius: 8px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .answer-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .answer-input {
+    width: 100%;
+    padding: 14px 16px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-size: 16px;
+    font-family: inherit;
+    transition: border-color var(--transition);
+  }
+
+  .answer-input:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+
+  .answer-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .answer-actions .btn {
+    flex: 1;
+    justify-content: center;
+    min-width: 120px;
+  }
+
+  .feedback {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    animation: slideIn 0.3s ease;
+  }
+
+  .feedback.correct {
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #86efac;
+  }
+
+  .feedback.wrong {
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fca5a5;
+  }
+
+  .feedback strong { color: var(--text); }
+
+  .modal-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    color: var(--text-dim);
+    transition: all var(--transition);
+  }
+  .modal-close:hover { background: var(--bg); color: var(--text); }
+
+  /* ===== Финальный экран ===== */
+  .final-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(10px);
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition);
+  }
+  .final-overlay.open { opacity: 1; pointer-events: auto; }
+
+  .final-card {
+    background: linear-gradient(135deg, var(--bg-elev) 0%, var(--bg-elev-2) 100%);
+    border: 1px solid var(--accent);
+    border-radius: 20px;
+    padding: 40px 32px;
+    text-align: center;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 0 60px rgba(255,122,0,0.25);
+    animation: popIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .final-card h2 {
+    margin: 0 0 8px;
+    font-size: 28px;
+    color: var(--accent);
+  }
+
+  .final-score {
+    font-size: 56px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 16px 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .final-rank {
+    font-size: 18px;
+    color: var(--text-dim);
+    margin-bottom: 24px;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* ===== Адаптив ===== */
+  @media (max-width: 720px) {
+    .board {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 8px;
+    }
+    .category-head {
+      font-size: 10px;
+      padding: 8px 4px;
+      min-height: 56px;
+    }
+    .cell {
+      min-height: 56px;
+      padding: 10px 4px;
+      font-size: 16px;
+    }
+    .hero-title { flex: 1; }
+    .score-panel { width: 100%; justify-content: space-between; }
+    .score-box { text-align: left; }
+  }
+
+  @media (max-width: 420px) {
+    .app { padding: 12px 10px 40px; }
+    header.hero { padding: 14px; }
+    .board { gap: 4px; padding: 6px; }
+    .category-head { font-size: 9px; min-height: 48px; padding: 6px 2px; }
+    .cell { min-height: 48px; font-size: 14px; padding: 6px 2px; }
+    .modal-body { padding: 18px; }
+    .question-text { font-size: 15px; }
+  }
+
+  /* Скроллбар */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  /* Утилиты доступности */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0,0,0,0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero" role="banner">
+      <div class="hero-title">
+        <div class="logo" aria-hidden="true">₂</div>
+        <div>
+          <h1>Своя Игра</h1>
+          <div class="hero-sub">Системы счисления · 11 класс (углублённый уровень)</div>
+        </div>
+      </div>
+      <div class="score-panel">
+        <div class="score-box">
+          <div class="score-label">Ваш счёт</div>
+          <div class="score-value" id="scoreValue" aria-live="polite">0</div>
+        </div>
+        <button class="btn btn-ghost" id="resetBtn" aria-label="Сбросить игру">↺ Сброс</button>
+      </div>
+    </header>
+
+    <section class="stats" aria-label="Статистика игры">
+      <div class="stat-card">
+        <div class="label">Вопросов осталось</div>
+        <div class="value" id="remainingCount">25</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Правильных</div>
+        <div class="value" id="correctCount" style="color: var(--success)">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Ошибок</div>
+        <div class="value" id="wrongCount" style="color: var(--danger)">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Точность</div>
+        <div class="value" id="accuracyValue">—</div>
+      </div>
+    </section>
+
+    <section aria-label="Игровое поле">
+      <div class="board" id="board" role="grid"></div>
+    </section>
+  </div>
+
+  <!-- Модальное окно вопроса -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-hidden="true">
+    <div class="modal" role="document">
+      <div class="modal-header">
+        <h2 id="modalTitle">Вопрос</h2>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <span class="modal-points" id="modalPoints">100</span>
+          <button class="modal-close" id="modalClose" aria-label="Закрыть">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p class="question-text" id="questionText"></p>
+        <div class="question-hint" id="questionHint" hidden></div>
+        <form class="answer-form" id="answerForm" novalidate>
+          <label for="answerInput" class="sr-only">Ваш ответ</label>
+          <input type="text" class="answer-input" id="answerInput" placeholder="Введите ответ…" autocomplete="off" required>
+          <div class="answer-actions">
+            <button type="submit" class="btn btn-primary">Проверить</button>
+            <button type="button" class="btn btn-ghost" id="showAnswerBtn">Показать ответ</button>
+          </div>
+          <div id="feedback" aria-live="polite"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Финальный экран -->
+  <div class="final-overlay" id="finalOverlay" role="dialog" aria-modal="true" aria-labelledby="finalTitle" aria-hidden="true">
+    <div class="final-card">
+      <h2 id="finalTitle">Игра окончена!</h2>
+      <div class="final-score" id="finalScore">0</div>
+      <div class="final-rank" id="finalRank">—</div>
+      <button class="btn btn-primary" id="playAgainBtn">Играть снова</button>
+    </div>
+  </div>
+
+<script>
+(function() {
+  'use strict';
+
+  // ===== Данные игры =====
+  // 5 категорий × 5 стоимостей (100–500)
+  // accepted: массив строк-вариантов правильного ответа (регистронезависимый, пробелы игнорируются)
+  const CATEGORIES = [
+    {
+      name: 'Перевод чисел',
+      questions: [
+        { points: 100, text: 'Переведите десятичное число 13 в двоичную систему счисления.', answer: '1101', accepted: ['1101'] },
+        { points: 200, text: 'Переведите десятичное число 25 в восьмеричную систему счисления.', answer: '31', accepted: ['31'] },
+        { points: 300, text: 'Переведите двоичное число 10110₂ в десятичную систему счисления.', answer: '22', accepted: ['22'] },
+        { points: 400, text: 'Переведите шестнадцатеричное число 7A₁₆ в десятичную систему счисления.', answer: '122', accepted: ['122'] },
+        { points: 500, text: 'Переведите десятичное число 254 в шестнадцатеричную систему счисления.', answer: 'FE', accepted: ['fe', 'FE', 'fE', 'Fe'] }
+      ]
+    },
+    {
+      name: 'Арифметика в СС',
+      questions: [
+        { points: 100, text: 'Выполните сложение в двоичной системе: 101₂ + 11₂. Ответ запишите в двоичной системе.', answer: '1000', accepted: ['1000'] },
+        { points: 200, text: 'Выполните вычитание в двоичной системе: 1010₂ − 111₂. Ответ запишите в двоичной системе.', answer: '11', accepted: ['11'] },
+        { points: 300, text: 'Выполните умножение в двоичной системе: 101₂ × 11₂. Ответ запишите в двоичной системе.', answer: '1111', accepted: ['1111'] },
+        { points: 400, text: 'Выполните сложение в восьмеричной системе: 37₈ + 25₈. Ответ запишите в восьмеричной системе.', answer: '64', accepted: ['64'] },
+        { points: 500, text: 'Вычислите сумму в шестнадцатеричной системе: 1F₁₆ + A₁₆. Ответ запишите в шестнадцатеричной системе.', answer: '29', accepted: ['29'] }
+      ]
+    },
+    {
+      name: 'Двоичный код',
+      questions: [
+        { points: 100, text: 'Сколько бит содержится в одном байте?', answer: '8', accepted: ['8'] },
+        { points: 200, text: 'Какое наибольшее целое неотрицательное число можно записать 4 битами в двоичной системе?', answer: '15', accepted: ['15'] },
+        { points: 300, text: 'Сколько различных значений можно закодировать с помощью 10 бит?', answer: '1024', accepted: ['1024'] },
+        { points: 400, text: 'Сколько единиц содержит двоичное число 10100110₂?', answer: '4', accepted: ['4'] },
+        { points: 500, text: 'Какое минимальное количество бит необходимо, чтобы представить в двоичной системе любое целое число от 0 до 1000 включительно?', answer: '10', accepted: ['10'] }
+      ]
+    },
+    {
+      name: 'Теория и история',
+      questions: [
+        { points: 100, text: 'Как называется система счисления, в которой количественное значение цифры не зависит от её позиции в числе? (например, римская)', answer: 'непозиционная', accepted: ['непозиционная', 'не позиционная'] },
+        { points: 200, text: 'Какое основание у двоичной системы счисления?', answer: '2', accepted: ['2'] },
+        { points: 300, text: 'Какой учёный в XVII веке подробно описал двоичную систему счисления в Европе?', answer: 'Лейбниц', accepted: ['лейбниц', 'leibniz'] },
+        { points: 400, text: 'Как называется система счисления, в которой используются цифры 0, 1, 2, 3, 4, 5, 6, 7?', answer: 'восьмеричная', accepted: ['восьмеричная', '8-ричная', 'октальная', 'окто'] },
+        { points: 500, text: 'Сколько различных цифр используется в троичной системе счисления?', answer: '3', accepted: ['3'] }
+      ]
+    },
+    {
+      name: 'Практика',
+      questions: [
+        { points: 100, text: 'Сколько байт содержится в одном килобайте (в двоичной трактовке, используемой в информатике)?', answer: '1024', accepted: ['1024'] },
+        { points: 200, text: 'Сообщение имеет информационный объём 512 бит. Сколько это байт?', answer: '64', accepted: ['64'] },
+        { points: 300, text: 'Сколько различных символов может кодировать один байт?', answer: '256', accepted: ['256'] },
+        { points: 400, text: 'Скорость передачи данных — 2 Мбит/с. Сколько килобайт будет передано за 4 секунды? (1 Кбайт = 8 Кбит)', answer: '1024', accepted: ['1024'] },
+        { points: 500, text: 'Файл размером 1,5 Мбайт передаётся по каналу со скоростью 512 Кбит/с. За сколько секунд будет передан файл? (1 Мбайт = 8 Мбит, 1 Мбит = 1024 Кбит)', answer: '24', accepted: ['24'] }
+      ]
+    }
+  ];
+
+  const STORAGE_KEY = 'svoya_igra_ss_11_v1';
+
+  // ===== Состояние =====
+  let state = loadState();
+
+  function defaultState() {
+    return {
+      score: 0,
+      correct: 0,
+      wrong: 0,
+      used: {} // { "catIdx-qIdx": true }
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return Object.assign(defaultState(), parsed);
+    } catch (e) {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+    catch (e) { /* игнорируем ошибки квоты */ }
+  }
+
+  // ===== DOM =====
+  const boardEl = document.getElementById('board');
+  const scoreValueEl = document.getElementById('scoreValue');
+  const remainingCountEl = document.getElementById('remainingCount');
+  const correctCountEl = document.getElementById('correctCount');
+  const wrongCountEl = document.getElementById('wrongCount');
+  const accuracyValueEl = document.getElementById('accuracyValue');
+  const resetBtn = document.getElementById('resetBtn');
+
+  const modalOverlay = document.getElementById('modalOverlay');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalPoints = document.getElementById('modalPoints');
+  const questionText = document.getElementById('questionText');
+  const questionHint = document.getElementById('questionHint');
+  const answerForm = document.getElementById('answerForm');
+  const answerInput = document.getElementById('answerInput');
+  const feedbackEl = document.getElementById('feedback');
+  const modalClose = document.getElementById('modalClose');
+  const showAnswerBtn = document.getElementById('showAnswerBtn');
+
+  const finalOverlay = document.getElementById('finalOverlay');
+  const finalScore = document.getElementById('finalScore');
+  const finalRank = document.getElementById('finalRank');
+  const playAgainBtn = document.getElementById('playAgainBtn');
+
+  let currentQuestion = null; // { catIdx, qIdx, data, answered }
+
+  // ===== Рендер доски =====
+  function renderBoard() {
+    boardEl.innerHTML = '';
+
+    // Заголовки категорий
+    CATEGORIES.forEach(cat => {
+      const head = document.createElement('div');
+      head.className = 'category-head';
+      head.setAttribute('role', 'columnheader');
+      head.textContent = cat.name;
+      boardEl.appendChild(head);
+    });
+
+    // Строки по стоимостям (100..500)
+    for (let row = 0; row < 5; row++) {
+      CATEGORIES.forEach((cat, catIdx) => {
+        const q = cat.questions[row];
+        const key = `${catIdx}-${row}`;
+        const isUsed = !!state.used[key];
+
+        const cell = document.createElement('button');
+        cell.className = 'cell' + (isUsed ? ' used' : '');
+        cell.setAttribute('role', 'gridcell');
+        cell.setAttribute('aria-label',
+          `${cat.name}, ${q.points} очков${isUsed ? ', отвечено' : ''}`);
+        cell.textContent = q.points;
+        cell.dataset.key = key;
+
+        if (!isUsed) {
+          cell.addEventListener('click', () => openQuestion(catIdx, row));
+        } else {
+          cell.setAttribute('aria-disabled', 'true');
+          cell.tabIndex = -1;
+        }
+
+        boardEl.appendChild(cell);
+      });
+    }
+  }
+
+  // ===== Обновление статистики =====
+  function updateStats() {
+    scoreValueEl.textContent = state.score;
+    correctCountEl.textContent = state.correct;
+    wrongCountEl.textContent = state.wrong;
+
+    const total = 25;
+    const answered = Object.keys(state.used).length;
+    remainingCountEl.textContent = total - answered;
+
+    const attempts = state.correct + state.wrong;
+    if (attempts === 0) {
+      accuracyValueEl.textContent = '—';
+    } else {
+      const acc = Math.round((state.correct / attempts) * 100);
+      accuracyValueEl.textContent = acc + '%';
+    }
+  }
+
+  // ===== Модальное окно =====
+  function openQuestion(catIdx, qIdx) {
+    const cat = CATEGORIES[catIdx];
+    const q = cat.questions[qIdx];
+    currentQuestion = { catIdx, qIdx, data: q, answered: false };
+
+    modalTitle.textContent = cat.name;
+    modalPoints.textContent = q.points;
+    questionText.textContent = q.text;
+
+    // Подсказка о формате ответа
+    questionHint.hidden = false;
+    questionHint.textContent = '💡 Ответ введите без пробелов. Регистр букв не учитывается.';
+
+    answerInput.value = '';
+    feedbackEl.innerHTML = '';
+    answerInput.disabled = false;
+
+    modalOverlay.classList.add('open');
+    modalOverlay.setAttribute('aria-hidden', 'false');
+
+    // Фокус на поле с небольшой задержкой для плавности
+    setTimeout(() => answerInput.focus(), 100);
+  }
+
+  function closeModal() {
+    modalOverlay.classList.remove('open');
+    modalOverlay.setAttribute('aria-hidden', 'true');
+    currentQuestion = null;
+  }
+
+  // Нормализация ответа для сравнения
+  function normalizeAnswer(s) {
+    return String(s).trim().toLowerCase().replace(/\s+/g, '');
+  }
+
+  function checkAnswer(userAnswer) {
+    if (!currentQuestion) return;
+    const q = currentQuestion.data;
+    const key = `${currentQuestion.catIdx}-${currentQuestion.qIdx}`;
+
+    // Защита от повторной отправки
+    if (state.used[key]) return;
+
+    const user = normalizeAnswer(userAnswer);
+    if (!user) {
+      showFeedback(false, 'Пожалуйста, введите ответ.');
+      return;
+    }
+
+    const isCorrect = q.accepted.some(a => normalizeAnswer(a) === user);
+
+    state.used[key] = true;
+    if (isCorrect) {
+      state.score += q.points;
+      state.correct += 1;
+      showFeedback(true, `Верно! +${q.points} очков.`);
+    } else {
+      state.wrong += 1;
+      showFeedback(false, `Неверно. Правильный ответ: <strong>${escapeHtml(q.answer)}</strong>.`);
+    }
+
+    saveState();
+    updateStats();
+    renderBoard();
+
+    // Автозакрытие через 2.2 секунды
+    setTimeout(() => {
+      closeModal();
+      checkGameEnd();
+    }, 2200);
+  }
+
+  function showFeedback(isCorrect, message) {
+    feedbackEl.className = 'feedback ' + (isCorrect ? 'correct' : 'wrong');
+    feedbackEl.innerHTML = (isCorrect ? '✅ ' : '❌ ') + message;
+    answerInput.disabled = true;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  // ===== Завершение игры =====
+  function checkGameEnd() {
+    const answered = Object.keys(state.used).length;
+    if (answered >= 25) {
+      showFinal();
+    }
+  }
+
+  function getRank(score) {
+    if (score >= 10000) return '🏆 Магистр систем счисления!';
+    if (score >= 7500) return '🥇 Отличный результат!';
+    if (score >= 5000) return '🥈 Хороший уровень знаний';
+    if (score >= 2500) return '🥉 Неплохо, но есть куда расти';
+    return '📚 Стоит повторить тему';
+  }
+
+  function showFinal() {
+    finalScore.textContent = state.score;
+    finalRank.textContent = getRank(state.score);
+    finalOverlay.classList.add('open');
+    finalOverlay.setAttribute('aria-hidden', 'false');
+  }
+
+  function hideFinal() {
+    finalOverlay.classList.remove('open');
+    finalOverlay.setAttribute('aria-hidden', 'true');
+  }
+
+  // ===== Сброс =====
+  function resetGame() {
+    if (!confirm('Сбросить прогресс и начать заново?')) return;
+    state = defaultState();
+    saveState();
+    renderBoard();
+    updateStats();
+    hideFinal();
+    closeModal();
+  }
+
+  // ===== События =====
+  answerForm.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!currentQuestion || currentQuestion.answered) return;
+    currentQuestion.answered = true;
+    checkAnswer(answerInput.value);
+  });
+
+  showAnswerBtn.addEventListener('click', () => {
+    if (!currentQuestion) return;
+    const q = currentQuestion.data;
+    const key = `${currentQuestion.catIdx}-${currentQuestion.qIdx}`;
+    if (state.used[key]) return;
+
+    state.used[key] = true;
+    state.wrong += 1;
+    saveState();
+    updateStats();
+    renderBoard();
+
+    showFeedback(false, `Правильный ответ: <strong>${escapeHtml(q.answer)}</strong>.`);
+    answerInput.disabled = true;
+
+    setTimeout(() => {
+      closeModal();
+      checkGameEnd();
+    }, 2200);
+  });
+
+  modalClose.addEventListener('click', () => {
+    // Если вопрос ещё не отвечен — не закрываем (чтобы не пропустить)
+    // Но даём возможность закрыть после ответа
+    if (currentQuestion && !currentQuestion.answered) {
+      if (!confirm('Выйти без ответа? Вопрос будет считаться пропущенным и засчитается как ошибка.')) return;
+      // Пропуск = ошибка
+      const key = `${currentQuestion.catIdx}-${currentQuestion.qIdx}`;
+      state.used[key] = true;
+      state.wrong += 1;
+      saveState();
+      updateStats();
+      renderBoard();
+      closeModal();
+      checkGameEnd();
+    } else {
+      closeModal();
+    }
+  });
+
+  // Закрытие по клику на оверлей
+  modalOverlay.addEventListener('click', e => {
+    if (e.target === modalOverlay) modalClose.click();
+  });
+
+  // Esc закрывает модалку
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      if (finalOverlay.classList.contains('open')) {
+        hideFinal();
+      } else if (modalOverlay.classList.contains('open')) {
+        modalClose.click();
+      }
+    }
+  });
+
+  resetBtn.addEventListener('click', resetGame);
+  playAgainBtn.addEventListener('click', () => {
+    hideFinal();
+    resetGame();
+  });
+
+  // ===== Инициализация =====
+  renderBoard();
+  updateStats();
+
+  // Если игра уже завершена при загрузке — показываем финал
+  if (Object.keys(state.used).length >= 25) {
+    setTimeout(showFinal, 400);
+  }
+})();
+</script>
+</body>
+</html>
+
